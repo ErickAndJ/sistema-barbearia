@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style> body { background-color: #000; color: #fff; } </style>
+</head>
+<body class="p-6">
+    <div class="flex items-center gap-4 mb-8">
+        <a href="/" class="text-gray-400"><i class="fa-solid fa-arrow-left text-2xl"></i></a>
+        <h1 class="text-3xl font-bold">Atendimento</h1>
+    </div>
+
+    <div id="step1">
+        <h2 class="text-gray-400 mb-4 uppercase font-bold tracking-widest">Selecione o Barbeiro</h2>
+        <div class="grid grid-cols-2 gap-4">
+            <% barbeiros.forEach(b => { %>
+                <button onclick="setBarbeiro('<%= b._id %>', '<%= b.nome %>', '<%= b.whatsapp %>')" 
+                        class="bg-red-700 h-32 rounded-3xl font-bold text-xl hover:bg-red-600 transition">
+                    <%= b.nome %>
+                </button>
+            <% }) %>
+        </div>
+    </div>
+
+    <div id="step2" class="hidden pb-40">
+        <h2 class="text-gray-400 mb-4 uppercase font-bold tracking-widest">Serviços feitos por <span id="nome-barbeiro-label" class="text-white"></span></h2>
+        <div class="space-y-3">
+            <% servicos.forEach(s => { %>
+                <label class="flex items-center justify-between p-5 bg-[#111] rounded-2xl border border-gray-800 cursor-pointer active:bg-orange-900 transition">
+                    <span class="text-lg"><%= s.nome %> - <span class="text-orange-500 font-bold">R$ <%= s.preco.toFixed(2) %></span></span>
+                    <input type="checkbox" class="servico-item w-7 h-7 accent-orange-500" data-nome="<%= s.nome %>" data-preco="<%= s.preco %>">
+                </label>
+            <% }) %>
+        </div>
+
+        <div class="fixed bottom-0 left-0 w-full p-6 bg-black border-t border-gray-900 shadow-2xl">
+            <div class="flex justify-between items-center mb-4 font-bold text-2xl">
+                <span>Total:</span>
+                <span id="valor-total" class="text-green-500">R$ 0,00</span>
+            </div>
+            <button onclick="finalizar()" class="w-full bg-orange-600 h-16 rounded-2xl text-black font-black text-xl uppercase">Finalizar Atendimento</button>
+        </div>
+    </div>
+
+    <script>
+        let selecionado = { id: '', nome: '', zap: '' };
+
+        function setBarbeiro(id, nome, zap) {
+            selecionado = { id, nome, zap };
+            document.getElementById('nome-barbeiro-label').innerText = nome;
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+        }
+
+        document.addEventListener('change', () => {
+            const checks = document.querySelectorAll('.servico-item:checked');
+            const total = Array.from(checks).reduce((acc, el) => acc + parseFloat(el.dataset.preco), 0);
+            document.getElementById('valor-total').innerText = `R$ ${total.toFixed(2)}`;
+        });
+
+        async function finalizar() {
+            const checks = document.querySelectorAll('.servico-item:checked');
+            const total = Array.from(checks).reduce((acc, el) => acc + parseFloat(el.dataset.preco), 0);
+            const nomes = Array.from(checks).map(el => el.dataset.nome).join(', ');
+
+            if (total === 0) return alert("Marque pelo menos um serviço!");
+
+           
+            await fetch('/api/venda', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ barbeiroId: selecionado.id, nomeBarbeiro: selecionado.nome, total: total })
+            });
+
+            const msg = `Resumo de Atendimento\nBarbeiro: ${selecionado.nome}\nServiços: ${nomes}\nTotal: R$ ${total.toFixed(2)}`;
+            window.open(`https://wa.me/${selecionado.zap}?text=${encodeURIComponent(msg)}`, '_blank');
+            
+            window.location.href = '/';
+        }
+    </script>
+</body>
+</html>

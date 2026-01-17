@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Configurações - Barbearia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-black text-white p-6">
+    <div class="max-w-4xl mx-auto">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-2xl font-bold">Configurações do Sistema</h1>
+            <a href="/" class="bg-gray-800 px-4 py-2 rounded text-sm">Voltar ao Início</a>
+        </div>
+
+        <div class="mb-10 bg-[#1a1e2e] p-6 rounded-xl border border-gray-800">
+            <h2 class="text-xl mb-4 text-red-500 font-bold">1. Cadastrar Barbeiro</h2>
+            <form action="/admin/barbeiro" method="POST" class="flex gap-2 mb-6">
+                <input type="text" name="nome" placeholder="Nome do Barbeiro" class="bg-black p-2 rounded border border-gray-700 w-full" required>
+                <input type="text" name="whatsapp" placeholder="WhatsApp (Ex: 5511999999999)" class="bg-black p-2 rounded border border-gray-700 w-full" required>
+                <button class="bg-red-600 px-6 py-2 rounded font-bold hover:bg-red-700 transition">Salvar</button>
+            </form>
+            
+            <div class="space-y-2">
+                <% if (barbeiros && barbeiros.length > 0) { %>
+                    <% barbeiros.forEach(b => { %>
+                        <div class="flex justify-between items-center p-3 bg-black/40 rounded border border-gray-800">
+                            <span><%= b.nome %> <span class="text-gray-500 text-sm ml-2">(<%= b.whatsapp %>)</span></span>
+                            <a href="/admin/barbeiro/delete/<%= b._id %>" class="text-red-500 hover:underline">Excluir</a>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <p class="text-gray-500 italic">Nenhum barbeiro cadastrado.</p>
+                <% } %>
+            </div>
+        </div>
+
+        <div class="bg-[#1a1e2e] p-6 rounded-xl border border-gray-800">
+            <h2 class="text-xl mb-4 text-red-500 font-bold">2. Cadastrar Serviço e Preço</h2>
+            <form action="/admin/servico" method="POST" class="flex gap-2 mb-6">
+                <input type="text" name="nome" placeholder="Nome do Serviço (Ex: Corte)" class="bg-black p-2 rounded border border-gray-700 w-full" required>
+                <input type="number" name="preco" placeholder="Preço (Ex: 35)" class="bg-black p-2 rounded border border-gray-700 w-full" required>
+                <button class="bg-red-600 px-6 py-2 rounded font-bold hover:bg-red-700 transition">Salvar</button>
+            </form>
+            
+            <div class="space-y-2">
+                <% if (typeof servicos !== 'undefined' && servicos.length > 0) { %>
+                    <% servicos.forEach(s => { %>
+                        <div class="flex justify-between items-center p-3 bg-black/40 rounded border border-gray-800">
+                            <span><%= s.nome %> <span class="text-green-500 font-bold ml-2">R$ <%= s.preco %></span></span>
+                            <a href="/admin/servico/delete/<%= s._id %>" class="text-red-500 hover:underline">Excluir</a>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <p class="text-gray-500 italic">Nenhum serviço cadastrado.</p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Relatórios - Barbearia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white p-8">
+    <h1 class="text-3xl font-bold mb-6">📊 Relatório da Últimos 7 Dias</h1>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+        <% for (let barbeiro in resumoBarbeiros) { %>
+            <div class="bg-gray-800 p-4 rounded-lg border-l-4 border-yellow-500">
+                <p class="text-gray-400"><%= barbeiro %></p>
+                <p class="text-2xl font-bold text-yellow-500">R$ <%= resumoBarbeiros[barbeiro].toFixed(2) %></p>
+                <p class="text-sm text-gray-500 italic">Comissão (50%): R$ <%= (resumoBarbeiros[barbeiro] / 2).toFixed(2) %></p>
+            </div>
+        <% } %>
+    </div>
+
+    <div class="bg-gray-800 p-6 rounded-lg">
+        <h2 class="text-xl font-bold mb-4">Total Geral: R$ <%= totalGeral.toFixed(2) %></h2>
+        <a href="/" class="text-yellow-500 underline">Voltar para Dashboard</a>
+    </div>
+
+
+    <h2 class="text-xl font-bold mt-8 mb-4">Lista de Vendas Recentes</h2>
+<div class="overflow-x-auto">
+    <table class="w-full text-left bg-gray-800 rounded-lg overflow-hidden">
+        <thead>
+            <tr class="bg-gray-700">
+                <th class="p-3">Data</th>
+                <th class="p-3">Barbeiro</th>
+                <th class="p-3">Valor</th>
+                <th class="p-3">Ação</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% vendas.forEach(venda => { %>
+                <tr class="border-b border-gray-700">
+                    <td class="p-3"><%= new Date(venda.data).toLocaleDateString('pt-BR') %></td>
+                    <td class="p-3"><%= venda.nomeBarbeiro %></td>
+                    <td class="p-3 text-yellow-500 font-bold">R$ <%= venda.total.toFixed(2) %></td>
+                    <td class="p-3">
+                        <a href="/relatorios/delete/<%= venda._id %>" 
+                           onclick="return confirm('Tem certeza que deseja apagar esta venda?')"
+                           class="text-red-500 hover:text-red-700 font-bold">
+                           🗑️ Apagar
+                        </a>
+                    </td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
